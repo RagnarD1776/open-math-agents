@@ -569,10 +569,19 @@ else:  # reduction
     extra = [name for kind, name in others if not (kind == "def" and re.fullmatch(r"H[1-9]", name))]
     if extra:
         errors.append(f"only the H definitions may be declared (lemmas are fine): {', '.join(extra[:5])}")
-    chain = r"\s*→\s*".join(f"H{i}" for i in range(1, k + 1))
+    level_name = r"[A-Za-z_][A-Za-z0-9_']*"
+    level_spec = rf"\.\{{\s*({level_name}(?:\s*,\s*{level_name})*)\s*\}}"
+    main_decl = re.search(r"\btheorem\s+main(?P<levels>" + level_spec + r")?\s*:", code)
+    levels = (main_decl.group("levels") or "") if main_decl else ""
+    level_names = re.findall(level_name, levels)
+    hyp_levels = (r"\.\{\s*" + r"\s*,\s*".join(map(re.escape, level_names)) + r"\s*\}"
+                  if level_names else "")
+    chain = r"\s*→\s*".join(f"H{i}{hyp_levels}" for i in range(1, k + 1))
     tgt = re.escape(target["statement"])
-    if k and len(re.findall(r"\btheorem\s+main\s*:\s*" + chain + r"\s*→\s*" + tgt + r"\s*:=", code)) != 1:
-        errors.append(f"must contain exactly one `theorem main : {' → '.join(f'H{i}' for i in range(1, k + 1))} → {target['statement']} := ...`")
+    main_levels = re.escape(levels)
+    if k and len(re.findall(r"\btheorem\s+main" + main_levels + r"\s*:\s*" + chain + r"\s*→\s*" + tgt + r"\s*:=", code)) != 1:
+        expected_chain = " → ".join(f"H{i}{levels}" for i in range(1, k + 1))
+        errors.append(f"must contain exactly one `theorem main{levels} : {expected_chain} → {target['statement']} := ...`")
     theorem = f"{ns}.main"
     out["hypotheses"] = [hs[i] for i in sorted(hs)]
     out["module"] = module_of(pid)

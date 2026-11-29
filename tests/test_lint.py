@@ -39,7 +39,10 @@ def lint(rel, text, expect_ok, must_mention=None, name=""):
     path = os.path.join(tmp, rel)
     os.makedirs(os.path.dirname(path), exist_ok=True)
     open(path, "w").write(text)
-    r = subprocess.run([sys.executable, "-I", str(test_tools / "lint.py"), rel, "data/catalog.json"], cwd=tmp, capture_output=True, text=True)
+    r = subprocess.run(
+        [sys.executable, "-I", "-X", "utf8", str(test_tools / "lint.py"), rel, "data/catalog.json"],
+        cwd=tmp, capture_output=True, text=True,
+    )
     os.remove(path)
     try:
         out = json.loads(r.stdout)
@@ -106,6 +109,23 @@ lint(RF, GOOD_RED.replace("∀ k : ℕ, 3 ≤ k → 0 < k", f"type_of% @{P['decl
 lint(RF, GOOD_RED.replace("∀ n : ℕ, n + 0 = n", "∀ k : ℕ, 3 ≤ k → 0 < k"), False, "identical", "reduction: duplicate hypotheses")
 lint(RF, GOOD_RED.replace("lemma helper", "def Cheat : Prop := True\nlemma helper"), False, "only the H definitions", "reduction: extra definition")
 lint(RF, GOOD_RED.replace("H1 → H2 → type_of%", "H2 → H1 → type_of%"), False, "theorem main", "reduction: wrong order in main")
+
+# NumberField BSD targets quantify over a universe-polymorphic field. The reduction must tie
+# the hypothesis universes to the same explicit universe level in `main`.
+NBSD = next(p for p in CAT["problems"] if p["id"] == "WeierstrassCurve.Affine.NumberField.weakBSD")
+NBSD_RED = f"{NBSD['id']}.R1"
+NBSD_NS = f"OMA.R_{SAN(NBSD_RED)}"
+GOOD_UNIVERSE_RED = (
+    f"import {NBSD['module']}\n\nnamespace {NBSD_NS}\n\nuniverse u\n\n"
+    "def H1 : Prop := ∀ (K : Type u), ∀ [Field K], ∀ x : K, x = 0\n\n"
+    "def H2 : Prop := ∀ (K : Type u), ∀ [Field K], ∀ x : K, x = 1\n\n"
+    f"theorem main.{{u}} : H1.{{u}} → H2.{{u}} → type_of% @{NBSD['decl']} := by\n"
+    "  intro h1 h2\n  exact?\n\n"
+    f"end {NBSD_NS}\n"
+)
+lint(f"reductions/{NBSD_RED}.lean", GOOD_UNIVERSE_RED, True, name="reduction: explicit universe levels")
+lint(f"reductions/{NBSD_RED}.lean", GOOD_UNIVERSE_RED.replace("H2.{u}", "H2.{v}"),
+     False, "theorem main", "reduction: mismatched explicit universe levels")
 
 # a step of that reduction needs the reduction merged first
 SPF = f"proofs/{RED}.H2.lean"
