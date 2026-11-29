@@ -50,6 +50,26 @@ def H2 : Prop :=
   IsLeast (Set.range cost) 20 → ∃ (k : Fin 6) (e : Equiv.Perm (Fin 23)),
     ∀ i j, K.Adj (e i) (e j) ↔ bit (rows k) i j = true
 
+/-- Passing to a graph extension cannot decrease the monochromatic edge cost. -/
+lemma monochromatic_cost_mono (G H : SimpleGraph (Fin 23)) (sub : G ≤ H)
+    (c : Fin 23 → Bool) :
+    (∑ i, ∑ j, if i < j ∧ G.Adj i j ∧ c i = c j then (1 : ℕ) else 0) ≤
+      ∑ i, ∑ j, if i < j ∧ H.Adj i j ∧ c i = c j then (1 : ℕ) else 0 := by
+  apply sum_le_sum
+  intro i _
+  apply sum_le_sum
+  intro j _
+  by_cases hG : i < j ∧ G.Adj i j ∧ c i = c j
+  · have hH : i < j ∧ H.Adj i j ∧ c i = c j :=
+      ⟨hG.1, sub hG.2.1, hG.2.2⟩
+    simp [hG, hH]
+  · by_cases hH : i < j ∧ H.Adj i j ∧ c i = c j
+    · have hGAdj : ¬ G.Adj i j := by
+        intro e
+        exact hG ⟨hH.1, e, hH.2.2⟩
+      simp [hGAdj]
+    · simp [hG, hH]
+
 set_option maxRecDepth 10000 in
 set_option maxHeartbeats 4000000 in
 /-- The initial 'V' encodes order 23. Bits after it are the upper triangle
