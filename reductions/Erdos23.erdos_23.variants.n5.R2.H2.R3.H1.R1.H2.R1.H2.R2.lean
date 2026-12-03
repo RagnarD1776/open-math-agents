@@ -1,4 +1,6 @@
 import OMAReductions.R_Erdos23_erdos_23_variants_n5_R2_H2_R3_H1_R1_H2_R1
+import OMAReductions.R_Erdos23_erdos_23_variants_n5_R2_H2_R3_H1_R1_H2_R1_H2_R1
+import HeavyWeightedPairsAll
 import Mathlib
 /-! # McKay record 258 for thirteen classes of size at most two
 
@@ -25,6 +27,12 @@ def H1 : Prop :=
   (¬ ∃ f : Fin 22 → Fin 9, Function.Surjective f ∧
       ∀ i j,G.Adj i j → (f i,f j)∈E ∨ (f j,f i)∈E) →
   ∃ c : Fin 22 → Bool, (∑ i,∑ j,if G.Adj i j ∧ c i=c j then (1:ℕ) else 0) ≤ 34
+
+theorem h1_from_twelve_cut : H1 := by
+  intro G sat _ size _
+  obtain ⟨c, hc⟩ :=
+    OMA.R_Erdos23_erdos_23_variants_n5_R2_H2_R3_H1_R1_H2_R1_H2_R1.twelve_cut G sat size
+  exact ⟨c, by omega⟩
 
 /-- Thirteen open neighborhoods, with at least three vertices in one class. -/
 def H2 : Prop :=
@@ -773,11 +781,14 @@ lemma inspect_thirteen :
 
 
 /-- The twenty-four possible open-neighborhood quotients on thirteen vertices.
-The map is onto and reflects both adjacency and nonadjacency. -/
+The map is onto, respects neighborhood fibers, and uses the heavy-pairs model. -/
 lemma thirteen_templates (G : SimpleGraph (Fin 22)) (sat : Maximal (fun K : SimpleGraph (Fin 22) => K.CliqueFree 3) G)
     (size : (univ.image (fun i => G.neighborFinset i)).card=13) :
   let model (t : Fin 24) (i j : Fin 13) := (0x14612a160942220ce00c01ea1109365028a02d00f001248a882a04d001c4c9882240a806c089883a044c018a1a00a8030d807a10b1021309180338190c326108b182504e003e4c3886245280d6407400b81641300450c16025601f268443920f4145903a005c06c0b2001940b8134007932020f902a05300d641e801784a4042a3300786301118703306300f8101538a102b21505452a86280199888381e80881e80f19848c01e10b004a8b40360823221f00921860ce0401ce0c438c9840294560193421918388038cc8430300e7052306582016a2a30c9a1408c1c401c66422c10073821303381005526620cc21e2f0481e408a195085186880d8168040acd001e08834581c31818503a81030e18423c914025451818342191338803b0027c129261920318588012a0cc1219600479a20618070e284903c8110f28504552e0680887883c407e0286073021e04e009e10a002a970140643c41e203f0143039810f027004f0a502156b00a0327820f1419208181cc0838718221e50a00aa5c050193c1078a0cd040c0e6041c38c110f2850455219ec0081e4f0087c4292199081784a81581a8002a94c140650c560043e21480fc050bc25404f0a50045451814c421d209260630061c309807c0219e48a022a18c1a0120f804a3021e030e184843c210cf24503150a60c0e981c8019e28c01870c2441e208879428 : ℕ).testBit (169*t.val+13*i.val+j.val)
-  ∃ t,∃ h : Fin 22 → Fin 13,Function.Surjective h ∧ ∀ i j,G.Adj i j ↔ model t (h i) (h j)=true := by
+  ∃ t,∃ h : Fin 22 → Fin 13,Function.Surjective h ∧
+    (∀ i j,G.Adj i j ↔ model t (h i) (h j)=true) ∧
+    (∀ i j,G.neighborFinset i=G.neighborFinset j → h i=h j) ∧
+    (∀ t i j,model t i j=HeavyWeightedPairs.model t i j) := by
   intro model
   let base (k : Fin 147) (i j : ℕ) := (0x4a8b0442a41980700fa11126b404d02d01e045482a09600f268883485a09590b2074017045882409600f268887483a0198074036017045482a09a007264883481a0160598874017852289903380d40600fa0c6045601f0ac074052889203380740d00fa0460c8d01f07403c052889403180740b00fa0660a8d05601f03c07088a483180740b00f60a20e8f05501f03c011809404c8244282301c3c43a8370303c03c09805400f03c8244281c3d03b4078023023008c04b02701f8134142181e0d20b407807802c405c83301f81bc2324c7805a0d203c03c01a01500c8c08a106208474873070380380381c0123093c10a2080f48c30c0700706406401a01500c3c03a1062084c48c03303330c30c05712701f4d010f908418b202e0e80e80e8005c12c01f4d010f903413b20e80e802e02e00a805b03c01f817424a43780f003c05a05a006811b03c4e011c914b036c0e802c342442404b13801f4c311c9144076c0e802e0b20b2005812b01f4d010f907414b20e802e06c06c005412c01f4d010f90b413b206c0e802e02e005b12b01c4d010c904414b20e802e3c04c0405b13300f4c810790440cc04b202f0e80e8005c13400f4c810790340bc03b20e802f02f02530f08a00cc703d0060cc0c13313388c88c12f09f078850460387a80700e00c40c40c4012f09f07385046038ca80700c40c40e00e003300f08c088c70360cc03c0c1531530ac0ac1530f00cc88c703e0040fc0c3303308a08a00af198078460c40387b00607e0085085085015c1330f0c8030fa0360ce008a08a04c04c005f1330f04c030fb0060ce008a08a0c80c8009f1b0073443c4038c60ce00860860b00b000bc193073460c4038cb00e0084384360c60c0af193073460c4038cb0060c850850e00e0014c3c040fc0343cc300c30c3a80a803303305508a00cc88c703a0340f80f3303300f00f02a8198850460c40387907607c070780780783501338a0c8030f80f60cc0c0f00f04c04c02531338a04c030f90c60cc0c0f00f0c80c802d01b0823443c0390c60cc0c07307338c38c2b0193843460c4038c90cc0c07307360c60c2a3193850460c4038c90c60c073073c0cc0c4cc83310f2f090390350c50ca30a306c06c010f0c30b38b070c43c3403408c08c0e00e003400f08838b070cc0c5035030c30c323c23c5038c00b38b070c43c3403400c30c3a0ca0c28c18384344cc403b004f04f9309306306302601e0980607618c07c180a70a715815815805f1300f04c030fb0060fe008a08a08a08a00a70781e021fa18607e005805809409409400671380f84c0307b00e0060760789889889805f1380f84c0307b00607e00e008a08a08a04c0b0040f43c80f83c1431433c03c02b02b00a726058021fa1841fc181e01e094094094014c0c303f83343cc303c03c0a80a807007000cc24358023ca30c301c31c390390343c43c08f24358023ca3043c1c31c3940940c30c302501308a04c030f90f60fc0f0f00f00f00f02a007894021f81f607c075805801e01e01e02581388a04c0307907607c07c070f80f80f85c0a0343c83c80f80f3033033c03c04f04f05c0a034f083ca0ca0c3033031c31c343c43c433b0040f4f010f10f90c90c2f02f0ac0ac0530a0350cac010f10f80f80f2f02f04f04f06079408c04873386380c70c70c79389389386609188984e03079079076076070f80f80f86809408474879386380c70c70c73383383386809188784e09073073076076070f80f80f828c14c8434839306300c30c3c03c0333c33c24c10f8834c033c9300c30c3c80c806306300f838041f478c07907907b00b002e02e02e04b88471c023fa076389409409405805805805078e0198a6060751851826726789889889841f8e0198267607518518a60a60980980980487878198267a605805806076079189189182cc03f8330fc903903700700d00d006c06c063090c8cc4f03033039039036036030fc0fc53080f0fc8cc303303a03a037007004f04f02831b093060fc0c03f6406401c01c094094008f24358023fa3043c1c01c0940940d00d0018c340483c03a3043c0c30c384384333c33c10f340483c8033c43c0c30c38c08c0a30a3014c3034c0c8033ca300c30c388388343c43c5408a00d8898707a0741f3203200e00e00e02a0190850460c4038f90f60f0700700700703401388a0c8031f81f6074c04c00e00e00e02581388a04c031f907607c80c800e00e00e02c01a0838458c189076073873870780780782a0198858460c403879076076070780780784e0b0041f46781f9189182e02e038038038017836041fc0707fc80c80a80a80380380380487a4058023fa3843f1c01c01c094094094056089807f81f467a80a80700700380380380560a80518a07467898898267267198198198478a80518267467980980a07a071981981984e0a18580267a079189184674671981981984b09401b060fa0f43fa40a401c01c01c01c06409208a04c031f91f61f0e00e00e00e00e068087094023f83f60f5805801c01c01c01c06809408704b090f60f30f30f0f00f00f00f06409308b04c030f90f60f60f0f00f00f00f03c03c0c07c07c38c380c70c70c733833833803f03f03f03f03f03ffc0fc0fc0fc0fc0fc00c70c703f03fc38c383c03c03c0f00f00f0003f1f81f8607607607e00e00e009c09c09c0470b8040f40f40f80f80f80f3f03f03f03f06389c09c06076076078078078071f81f81f830f3f0c00c0040f40f40f40f8f08f08f08f0330330cc0cc030f30fc0fc0f0f00f00f00f067098098060f60f80f80f80f1f01f01f01f060f98098067067018f18f18f8708708708707008f080f80f40f40f40f40f3f03f03f03f078087087080f80f60f60f60f1f01f01f01f06009e081f41f41f41f41f3e03e03e03e03e07008e081f81f41f41f41f3e03e03e03e03e007f07f07f07f07ff80f80f80f80f80f80f8007f38f470470470b80b80b80c00c00c00c0007f1f01f060f60fe00e00e009809809809803f038fc00c00c0080f80f80f47047047047060f87087007f07f78078078098098098098078080f87087087038f38f38f4704704704701f007f07f80f80fe00e00e007807807807803e031fc00c0081f81f81f4e04e04e04e04e061f98098066066019f19f86086086086086070081f8e08e031f31f31f4e04e04e04e04e066098098061f61f81f81f1e01e01e01e01e06009c083f43f43f43f3c03c03c03c03c03c04c0b0043f43f83f83f3c03c03c03c03c03c00ff0ff0ff0fff00f00f00f00f00f00f00f0040f8f00ff0ff700700700700b00b00b00b0030f0ff8f08f0700700700700c00c00c00c000ff31f4e04e0b00b00b00c00c00c00c00c004e081f0ff0ffb00b00b007007007007007003e01ff81fc00c00c00c006006006006006003e00ff81f81fc00c00c007007007007007000ff33f4c04c0b00b00c00c00c00c00c00c004c083f0ff0ffb00b007007007007007007003c01ff83fc00c00c006006006006006006003c033fc00c0083f83f4c04c04c04c04c04c03002ffc008ff5005005005005005005005003801ff87fc00c0060060060060060060060038027fc0087f87f5805805805805805805801ff1ff1ffe00e00e00e00e00e00e00e00e007ff8008008008008008008008008008008003ff3ffc00c00c00c00c00c00c00c00c00c00 : ℕ).testBit (144*k.val+12*i+j)
   let adj (k : Fin 147) (m : Fin 4096) (i j : ℕ) :=
@@ -824,7 +835,11 @@ lemma thirteen_templates (G : SimpleGraph (Fin 22)) (sat : Maximal (fun K : Simp
     rw [ai,bj] at h
     exact False.elim (Bool.noConfusion h)
   · change ∀ i j : Fin 13,adj k m i.val j.val=model t (e i) (e j) at he
-    exact ⟨t,e ∘ f,e.surjective.comp onto,fun i j => (refl i j).trans (by rw [he]; rfl)⟩
+    have sameClass : ∀ i j,G.neighborFinset i=G.neighborFinset j → (e ∘ f) i=(e ∘ f) j :=
+      fun i j h => congrArg e (ident i j h)
+    have model_eq : ∀ t i j,model t i j=HeavyWeightedPairs.model t i j := by decide +kernel
+    exact ⟨t,e ∘ f,e.surjective.comp onto,
+      (fun i j => (refl i j).trans (by rw [he]; rfl)),sameClass,model_eq⟩
 
 
 /-- Read a base-sixteen digit from the packed vector of multiplicities. -/
@@ -1235,7 +1250,7 @@ lemma thirteen_pairs_alternative (G : SimpleGraph (Fin 22)) (sat : Maximal (fun 
   intro bit
   let model (t : Fin 24) (i j : Fin 13) := (0x14612a160942220ce00c01ea1109365028a02d00f001248a882a04d001c4c9882240a806c089883a044c018a1a00a8030d807a10b1021309180338190c326108b182504e003e4c3886245280d6407400b81641300450c16025601f268443920f4145903a005c06c0b2001940b8134007932020f902a05300d641e801784a4042a3300786301118703306300f8101538a102b21505452a86280199888381e80881e80f19848c01e10b004a8b40360823221f00921860ce0401ce0c438c9840294560193421918388038cc8430300e7052306582016a2a30c9a1408c1c401c66422c10073821303381005526620cc21e2f0481e408a195085186880d8168040acd001e08834581c31818503a81030e18423c914025451818342191338803b0027c129261920318588012a0cc1219600479a20618070e284903c8110f28504552e0680887883c407e0286073021e04e009e10a002a970140643c41e203f0143039810f027004f0a502156b00a0327820f1419208181cc0838718221e50a00aa5c050193c1078a0cd040c0e6041c38c110f2850455219ec0081e4f0087c4292199081784a81581a8002a94c140650c560043e21480fc050bc25404f0a50045451814c421d209260630061c309807c0219e48a022a18c1a0120f804a3021e030e184843c210cf24503150a60c0e981c8019e28c01870c2441e208879428 : ℕ).testBit (169*t.val+13*i.val+j.val)
   let shape : Fin 13 → ℕ := ![2,1,2,1,2,1,2,1,2,2,2,2,2]
-  obtain ⟨k,f,onto,refl⟩ := thirteen_templates G sat size
+  obtain ⟨k,f,onto,refl,_,_⟩ := thirteen_templates G sat size
   let x (a : Fin 13) := (univ.filter (fun i => f i=a)).card
   have positive (a) : 1≤x a := by
     obtain ⟨i,hi⟩ := onto a
@@ -1356,17 +1371,224 @@ lemma thirteen_pairs_cut (G : SimpleGraph (Fin 22)) (sat : Maximal (fun K : Simp
 
 end ThirteenClasses
 
-theorem main : H1 → H2 → H3 → OMA.R_Erdos23_erdos_23_variants_n5_R2_H2_R3_H1_R1_H2_R1.H2 := by
-  intro twelve triple large G sat loss best extreme size outside
+/-- The heavy thirteen-class case follows from the weighted-pairs certificates. -/
+theorem H2_from_heavy_weighted_pairs : H2 := by
+  intro G sat loss best extreme size heavy outside
+  obtain ⟨t,f,onto,refl,sameClass,model_eq⟩ := thirteen_templates G sat size
+  let x (a : Fin 13) := (univ.filter (fun i => f i=a)).card
+  have positive (a : Fin 13) : 1≤x a := by
+    obtain ⟨i,hi⟩ := onto a
+    exact card_pos.mpr ⟨i,mem_filter.mpr ⟨mem_univ _,hi⟩⟩
+  have mass : ∑ a,x a=22 := (fiber_mass univ f).trans (by simp)
+  obtain ⟨i,hi⟩ := heavy
+  have sub : (univ.filter (fun j => G.neighborFinset j=G.neighborFinset i)) ⊆
+      univ.filter (fun j => f j=f i) := by
+    intro j hj
+    exact mem_filter.mpr ⟨mem_univ _,sameClass j i (mem_filter.mp hj).2⟩
+  have heavyFiber : ∃ a : Fin 13,3≤x a :=
+    ⟨f i,by exact (le_trans hi (card_le_card sub))⟩
+  obtain ⟨mask,hcost⟩ :=
+    HeavyWeightedPairs.heavy_weighted_pairs t x positive mass heavyFiber
+  have graphModel (i j : Fin 22) :
+      G.Adj i j ↔ HeavyWeightedPairs.model t (f i) (f j)=true := by
+    simpa only [model_eq] using refl i j
+  let E := univ.filter
+    (fun e : Fin 13 × Fin 13 =>
+      e.1≤e.2 ∧ HeavyWeightedPairs.model t e.1 e.2=true)
+  have hom (i j : Fin 22) (h : G.Adj i j) :
+      (f i,f j)∈E ∨ (f j,f i)∈E := by
+    rcases le_total (f i) (f j) with a|a
+    · exact Or.inl (mem_filter.mpr ⟨by simp,a,(graphModel i j).1 h⟩)
+    · exact Or.inr (mem_filter.mpr ⟨by simp,a,(graphModel j i).1 h.symm⟩)
+  have bound := fiber_cut univ G f E (fun i _ j _ => hom i j) mask
+  have cost :
+      (∑ e∈E,if mask.testBit e.1.val=mask.testBit e.2.val
+        then x e.1*x e.2 else 0)=
+      ∑ i,x i*(∑ j : Fin 13,
+        if i≤j ∧ HeavyWeightedPairs.model t i j=true ∧
+          mask.testBit i.val=mask.testBit j.val then x j else 0) := by
+    simp only [E,sum_filter,Fintype.sum_prod_type,mul_sum]
+    apply sum_congr rfl
+    intro i _
+    apply sum_congr rfl
+    intro j _
+    by_cases a : i≤j <;>
+      cases b : HeavyWeightedPairs.model t i j <;>
+      by_cases c : mask.testBit i.val=mask.testBit j.val <;>
+      simp [a,b,c]
+  have cost_eq :
+      (∑ e∈E,if mask.testBit e.1.val=mask.testBit e.2.val
+        then x e.1*x e.2 else 0)=HeavyWeightedPairs.cost t x mask := by
+    rw [cost]
+    simp [HeavyWeightedPairs.cost,HeavyWeightedPairs.out]
+  change loss G (fun i => mask.testBit (f i).val) ≤
+    2*(∑ e∈E,if mask.testBit e.1.val=mask.testBit e.2.val
+      then x e.1*x e.2 else 0) at bound
+  rw [cost_eq] at bound
+  refine ⟨fun i => mask.testBit (f i).val,?_⟩
+  change loss G (fun i => mask.testBit (f i).val)≤34
+  omega
+
+theorem main : H3 → OMA.R_Erdos23_erdos_23_variants_n5_R2_H2_R3_H1_R1_H2_R1.H2 := by
+  intro large G sat loss best extreme size outside
   by_cases a : (univ.image (fun i => G.neighborFinset i)).card=12
-  · exact twelve G sat extreme a outside
+  · exact h1_from_twelve_cut G sat extreme a outside
   by_cases b : (univ.image (fun i => G.neighborFinset i)).card=13
   · by_cases h : (∃ i : Fin 22,3≤(univ.filter (fun j => G.neighborFinset j=G.neighborFinset i)).card)
-    · exact triple G sat extreme b h outside
+    · exact H2_from_heavy_weighted_pairs G sat extreme b h outside
     · apply thirteen_pairs_cut G sat extreme b
       intro i
       have ne : ¬3≤(univ.filter (fun j => G.neighborFinset j=G.neighborFinset i)).card := fun hi => h ⟨i,hi⟩
       omega
   · exact large G sat extreme (by omega) outside
+
+end OMA.R_Erdos23_erdos_23_variants_n5_R2_H2_R3_H1_R1_H2_R1_H2_R2
+
+namespace OMA.R_Erdos23_erdos_23_variants_n5_R2_H2_R3_H1_R1_H2_R1_H2_R2
+
+open Finset
+
+private def rep6Rows : Fin 13 → ℕ :=
+  ![5160, 1084, 4482, 451, 4866, 771, 4616, 2572, 2108, 1264, 2563, 5504, 2133]
+
+private def rep6Model (i j : Fin 13) : Bool := (rep6Rows i).testBit j.val
+
+private lemma rep6Model_symm (i j : Fin 13) : rep6Model i j = rep6Model j i := by
+  fin_cases i <;> fin_cases j <;> decide
+
+private lemma rep6Model_irrefl (i : Fin 13) : rep6Model i i = false := by
+  fin_cases i <;> decide
+
+private def rep6Out (mask : ℕ) (i : Fin 13) : Finset (Fin 13) :=
+  univ.filter (fun j =>
+    i ≤ j ∧ rep6Model i j = true ∧ mask.testBit i.val = mask.testBit j.val)
+
+private def rep6In (mask : ℕ) (j : Fin 13) : Finset (Fin 13) :=
+  univ.filter (fun i =>
+    i < j ∧ rep6Model j i = true ∧ mask.testBit i.val = mask.testBit j.val)
+
+private lemma rep6Flip (mask : ℕ) (i j : Fin 13) :
+    j ∈ rep6Out mask i ↔ i ∈ rep6In mask j := by
+  by_cases hij : i = j
+  · subst j
+    simp [rep6Out, rep6In, rep6Model_irrefl]
+  · have hs := rep6Model_symm i j
+    simp only [rep6Out, rep6In, mem_filter, mem_univ, true_and]
+    constructor
+    · rintro ⟨hle, hadj, hbits⟩
+      exact ⟨lt_of_le_of_ne hle hij, hs.symm.trans hadj, hbits⟩
+    · rintro ⟨hlt, hadj, hbits⟩
+      exact ⟨le_of_lt hlt, hs.trans hadj, hbits⟩
+
+private def rep6Cost (x : Fin 13 → ℕ) (mask : ℕ) : ℕ :=
+  ∑ i, x i * ∑ j ∈ rep6Out mask i, x j
+
+private def rep6Bound (lo hi : Fin 13 → ℕ) (mask threshold : ℕ) : ℕ :=
+  threshold * (22 - ∑ i, lo i) +
+    ∑ i, (lo i * (∑ j ∈ rep6Out mask i, lo j) +
+      (hi i - lo i) *
+        ((∑ j ∈ rep6Out mask i, hi j) + (∑ j ∈ rep6In mask i, lo j) - threshold))
+
+private def rep6TightLow (lo hi : Fin 13 → ℕ) : Fin 13 → ℕ :=
+  fun i => max (lo i) (22 + hi i - ∑ j, hi j)
+
+private def rep6TightHigh (lo hi : Fin 13 → ℕ) : Fin 13 → ℕ :=
+  fun i => min (hi i) (22 + lo i - ∑ j, lo j)
+
+private inductive Rep6Node where
+  | empty
+  | leaf (mask threshold : ℕ)
+  | split (coord : Fin 13) (pivot : ℕ) (left right : Rep6Node)
+
+private def rep6Valid (lo hi : Fin 13 → ℕ) : Rep6Node → Prop
+  | .empty =>
+      let low := rep6TightLow lo hi
+      let high := rep6TightHigh lo hi
+      (∃ i, high i < low i) ∨ 22 < ∑ i, low i ∨ ∑ i, high i < 22
+  | .leaf mask threshold =>
+      let low := rep6TightLow lo hi
+      let high := rep6TightHigh lo hi
+      (∀ i, low i ≤ high i) ∧ mask < 8192 ∧ rep6Bound low high mask threshold ≤ 17
+  | .split coord pivot left right =>
+      let low := rep6TightLow lo hi
+      let high := rep6TightHigh lo hi
+      (∀ i, low i ≤ high i) ∧ low coord ≤ pivot ∧ pivot < high coord ∧
+        rep6Valid low (Function.update high coord pivot) left ∧
+        rep6Valid (Function.update low coord (pivot + 1)) high right
+
+private lemma rep6Tight_contains (x lo hi : Fin 13 → ℕ)
+    (mass : ∑ i, x i = 22) (low : ∀ i, lo i ≤ x i) (high : ∀ i, x i ≤ hi i)
+    (i : Fin 13) :
+    rep6TightLow lo hi i ≤ x i ∧ x i ≤ rep6TightHigh lo hi i := by
+  simpa [rep6TightLow, rep6TightHigh] using tighten x lo hi mass low high i
+
+private theorem rep6Valid_sound (lo hi : Fin 13 → ℕ) (tree : Rep6Node) :
+    rep6Valid lo hi tree →
+    ∀ x, (∀ i, lo i ≤ x i) → (∀ i, x i ≤ hi i) → (∑ i, x i) = 22 →
+      ∃ mask, rep6Cost x mask ≤ 17 := by
+  induction tree generalizing lo hi with
+  | empty =>
+      intro hvalid x hlo hhi hmass
+      change
+        (∃ i, rep6TightHigh lo hi i < rep6TightLow lo hi i) ∨
+          22 < ∑ i, rep6TightLow lo hi i ∨ ∑ i, rep6TightHigh lo hi i < 22 at hvalid
+      have ht (i : Fin 13) :=
+        rep6Tight_contains x lo hi hmass hlo hhi i
+      rcases hvalid with hbad | hrest
+      · obtain ⟨i, hbad⟩ := hbad
+        exact (Nat.not_lt_of_ge (le_trans (ht i).1 (ht i).2)) hbad
+      · rcases hrest with hbad | hbad
+        · have hs := sum_le_sum (fun i (_ : i ∈ univ) => (ht i).1)
+          rw [hmass] at hs
+          exact (Nat.not_lt_of_ge hs) hbad
+        · have hs := sum_le_sum (fun i (_ : i ∈ univ) => (ht i).2)
+          rw [hmass] at hs
+          exact (Nat.not_lt_of_ge hs) hbad
+  | leaf mask threshold =>
+      intro hvalid x hlo hhi hmass
+      change
+        (∀ i, rep6TightLow lo hi i ≤ rep6TightHigh lo hi i) ∧
+          mask < 8192 ∧ rep6Bound (rep6TightLow lo hi) (rep6TightHigh lo hi)
+            mask threshold ≤ 17 at hvalid
+      rcases hvalid with ⟨_, _, hbound⟩
+      have ht (i : Fin 13) :=
+        rep6Tight_contains x lo hi hmass hlo hhi i
+      have hstars := upper_stars (rep6Out mask) (rep6In mask) (rep6Flip mask)
+        x (rep6TightLow lo hi) (rep6TightHigh lo hi)
+        (fun i => (ht i).1) (fun i => (ht i).2) hmass threshold
+      refine ⟨mask, ?_⟩
+      simpa [rep6Cost, rep6Bound] using hstars.trans hbound
+  | split coord pivot left right ihLeft ihRight =>
+      intro hvalid x hlo hhi hmass
+      change
+        (∀ i, rep6TightLow lo hi i ≤ rep6TightHigh lo hi i) ∧
+          rep6TightLow lo hi coord ≤ pivot ∧ pivot < rep6TightHigh lo hi coord ∧
+          rep6Valid (rep6TightLow lo hi)
+            (Function.update (rep6TightHigh lo hi) coord pivot) left ∧
+          rep6Valid (Function.update (rep6TightLow lo hi) coord (pivot + 1))
+            (rep6TightHigh lo hi) right at hvalid
+      rcases hvalid with ⟨_, hpivotLow, hpivotHigh, hleft, hright⟩
+      have ht (i : Fin 13) :=
+        rep6Tight_contains x lo hi hmass hlo hhi i
+      by_cases hside : x coord ≤ pivot
+      · have hleftHigh : ∀ i, x i ≤ Function.update (rep6TightHigh lo hi) coord pivot i := by
+          intro i
+          by_cases h : i = coord
+          · subst i
+            simpa using hside
+          · simpa [Function.update, h] using (ht i).2
+        exact ihLeft hleft x (fun i => (ht i).1) hleftHigh hmass
+      · have hrightLow : ∀ i, Function.update (rep6TightLow lo hi) coord (pivot + 1) i ≤ x i := by
+          intro i
+          by_cases h : i = coord
+          · subst i
+            simp only [Function.update_same]
+            omega
+          · simpa [Function.update, h] using (ht i).1
+        exact ihRight hright x hrightLow (fun i => (ht i).2) hmass
+
+private def rep6Root0Low : Fin 13 → ℕ := fun i => if i.val = 0 then 3 else 1
+
+private def rep6Root0High : Fin 13 → ℕ := fun _ => 10
 
 end OMA.R_Erdos23_erdos_23_variants_n5_R2_H2_R3_H1_R1_H2_R1_H2_R2
