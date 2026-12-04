@@ -111,13 +111,29 @@ def refined_colors(adjacency: tuple[int, ...]) -> tuple[int, ...]:
 
 
 def has_automorphism(
-    adjacency: tuple[int, ...], colors: tuple[int, ...], source: int, target: int
+    adjacency: tuple[int, ...], colors: tuple[int, ...], source: int, target: int,
+    additional_mapping: tuple[tuple[int, int], ...] = (),
 ) -> bool:
     if colors[source] != colors[target]:
         return False
     n = len(adjacency)
     mapping = {source: target}
     used = {target}
+    for vertex, candidate in additional_mapping:
+        if vertex in mapping:
+            if mapping[vertex] != candidate:
+                return False
+            continue
+        if candidate in used or colors[vertex] != colors[candidate]:
+            return False
+        if any(
+            ((adjacency[vertex] >> old) & 1)
+            != ((adjacency[candidate] >> mapped) & 1)
+            for old, mapped in mapping.items()
+        ):
+            return False
+        mapping[vertex] = candidate
+        used.add(candidate)
 
     def candidates(vertex: int) -> list[int]:
         result = []

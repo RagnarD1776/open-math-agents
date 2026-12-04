@@ -1,0 +1,10 @@
+record,profile,graph6,root,selected_root,minimum_witness,leaf_gains,gain_sum,common_neighbors_B,exact_neighborhood_hubs,hub_gains,improvement_over_hub
+70,"9,1",MQYRKr?KGWcLCi?s?,13,1,0;1;11;12,0:2;1:2;11:2;12:2,8,8,8,8:3,8:5
+70,"9,1",MQYRKr?KGWcLCi?s?,13,1,0;4;11;12,0:2;4:2;11:2;12:2,8,,,,
+70,"9,1",MQYRKr?KGWcLCi?s?,13,1,1;5;11;12,1:2;5:2;11:2;12:2,8,,,,
+70,"9,1",MQYRKr?KGWcLCi?s?,13,1,2;3;8;10,2:1;3:1;8:3;10:3,8,,,,
+70,"9,1",MQYRKr?KGWcLCi?s?,13,1,4;5;11;12,4:2;5:2;11:2;12:2,8,10,10,10:3,10:5
+397,"9,1",MBIZCTden?AHq@@`?,13,1,0;3;4;8,0:3;3:1;4:3;8:3,10,9,9,9:3,9:7
+397,"9,1",MBIZCTden?AHq@@`?,13,1,1;2;7;9,1:3;2:3;7:1;9:3,10,8,8,8:3,8:7
+7593,"7,3",MBYHKf_DGQwPGToc?,4,1,3;8;12;13,3:2;8:2;12:4;13:4,12,9,9,9:6,9:6
+10891,"5,5",MQYRKr?KGW_\XOK@?,3,0,0;4;6;12,0:4;4:4;6:4;12:2,14,2,2,2:10,2:4
